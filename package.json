@@ -12,7 +12,7 @@
     "db:migrate:production": "wrangler d1 execute brokr-app-db-production --remote --file=./schema.sql"
   },
   "devDependencies": {
-    "wrangler": "^3.90.0",
+    "wrangler": "^4.0.0",
     "@cloudflare/workers-types": "^4.20250101.0",
     "typescript": "^5.4.0"
   }
