@@ -6,8 +6,8 @@ compatibility_date = "2025-01-01"
 # Replace database_id with the id printed by `wrangler d1 create brokr-app-db`.
 [[d1_databases]]
 binding = "DB"
-database_name = "brokr-app-db"
-database_id = "384b1a49-05f0-4660-a162-e9cd70882dbf"
+database_name = "brokr-app-db-v2"
+database_id = "45d45993-6885-4c6c-b840-714ac407be12"
 
 # Workers AI — used as the production replacement for the local Ollama
 # instance the Expo app currently falls back to demo-mode without. No
