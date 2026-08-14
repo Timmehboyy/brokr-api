@@ -1,0 +1,19 @@
+{
+  "name": "brokr-api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "db:migrate": "wrangler d1 execute brokr-app-db --remote --file=./schema.sql",
+    "db:migrate:staging": "wrangler d1 execute brokr-app-db-staging --remote --file=./schema.sql",
+    "db:migrate:production": "wrangler d1 execute brokr-app-db-production --remote --file=./schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^3.90.0",
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "typescript": "^5.4.0"
+  }
+}

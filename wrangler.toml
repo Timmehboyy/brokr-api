@@ -1,0 +1,84 @@
+name = "brokr-api"
+main = "src/worker.ts"
+compatibility_date = "2025-01-01"
+
+# Bind the D1 database created in Cloudflare (see DEPLOY.md).
+# Replace database_id with the id printed by `wrangler d1 create brokr-app-db`.
+[[d1_databases]]
+binding = "DB"
+database_name = "brokr-app-db"
+database_id = "384b1a49-05f0-4660-a162-e9cd70882dbf"
+
+# Workers AI — used as the production replacement for the local Ollama
+# instance the Expo app currently falls back to demo-mode without. No
+# separate API key needed; billed to your Cloudflare account.
+[ai]
+binding = "AI"
+
+# Optional: R2 bucket for real policy-document files (schedules, wordings,
+# certificates). Uncomment once you're ready to store real files instead of
+# metadata-only mock documents.
+# [[r2_buckets]]
+# binding = "DOCS"
+# bucket_name = "brokr-documents"
+
+[vars]
+# CORS origin — set to your Expo app's dev/prod origin(s) once known.
+ALLOWED_ORIGIN = "*"
+
+# --- Environments (task #182 — dev/staging/production config story) ------
+#
+# Everything above this line is the default (no --env flag) environment —
+# treat it as "development": the one real, already-provisioned database
+# (see DEPLOY.md's note on schema history) and a wide-open CORS origin,
+# meant for `wrangler dev` and ad-hoc testing against the Expo app's own
+# "development" EAS build profile (see brokr-app/eas.json).
+#
+# staging and production below are real Wrangler environments
+# (`wrangler deploy --env staging` / `--env production`, or the matching
+# `npm run deploy:staging` / `deploy:production` scripts) — each gets its
+# own D1 database so test data in staging can never leak into production
+# and vice versa. Both are placeholders until someone actually runs
+# `wrangler d1 create brokr-app-db-staging` / `-production` and pastes the
+# printed id in below, replacing REPLACE_WITH_REAL_DATABASE_ID_STAGING /
+# _PRODUCTION — same "clearly marked, not silently broken" convention used
+# for APP_STORE_ID/PLAY_STORE_PACKAGE in the Expo app's storeReview.ts.
+# The `binding` name (DB) is intentionally identical across all three
+# environments so none of src/worker.ts needs to know which environment
+# it's running in — only which physical database Cloudflare wires up to
+# that binding at deploy time changes.
+[env.staging]
+name = "brokr-api-staging"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "brokr-app-db-staging"
+database_id = "REPLACE_WITH_REAL_DATABASE_ID_STAGING"
+
+[env.staging.ai]
+binding = "AI"
+
+[env.staging.vars]
+# Matches the Expo app's "preview" EAS build profile — internal
+# distribution to testers, not the public app stores. Once the app has a
+# real staging bundle id / deep-link scheme, tighten this from "*" to that
+# specific origin.
+ALLOWED_ORIGIN = "*"
+
+[env.production]
+name = "brokr-api-production"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "brokr-app-db-production"
+database_id = "REPLACE_WITH_REAL_DATABASE_ID_PRODUCTION"
+
+[env.production.ai]
+binding = "AI"
+
+[env.production.vars]
+# Matches the Expo app's "production" EAS build profile (App Store / Play
+# Store builds). Must be tightened to the real production origin(s) before
+# this ever serves real user traffic — "*" here is a development
+# convenience, not something to ship with real customer data behind it.
+ALLOWED_ORIGIN = "*"
